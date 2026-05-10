@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>TechStore | Mon Panier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <nav class="bg-gray-900 p-4 text-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-wider">TECH<span class="text-blue-500">STORE</span></h1>
+            <div class="space-x-6">
+                <a href="index.html" class="hover:text-blue-400">Catalogue</a>
+                <a href="panier.html" class="text-blue-400 font-semibold">🛒 Mon Panier</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto mt-10 px-4 max-w-4xl">
+        <h2 class="text-3xl font-bold text-gray-800 mb-8">Récapitulatif de commande</h2>
+        
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div id="panier-content" class="p-6">
+                </div>
+            
+            <div class="bg-gray-50 p-6 border-t flex justify-between items-center">
+                <h3 class="text-2xl font-bold text-gray-800">Total : <span id="total-price" class="text-blue-600">0</span> FCFA</h3>
+                <a href="validation.html" id="btn-valider" class="bg-green-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-green-600 transition shadow-md">
+                    Valider la commande
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function afficherPanier() {
+            let panier = JSON.parse(localStorage.getItem('tech_panier')) || [];
+            const container = document.getElementById('panier-content');
+            let total = 0;
+
+            if (panier.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-10">Votre panier est vide.</p>';
+                document.getElementById('total-price').textContent = "0";
+                document.getElementById('btn-valider').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('btn-valider').style.display = 'block';
+            container.innerHTML = '';
+
+            panier.forEach((item, index) => {
+                const sousTotal = item.prix * item.quantite;
+                total += sousTotal;
+
+                container.innerHTML += `
+                    <div class="flex items-center justify-between border-b pb-4 mb-4 last:border-0 last:pb-0 last:mb-0">
+                        <div class="flex-1">
+                            <h4 class="text-lg font-bold text-gray-800">${item.nom}</h4>
+                            <p class="text-gray-500">${item.prix.toLocaleString()} FCFA unitaire</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center border rounded-lg">
+                                <button onclick="modifierQuantite(${index}, -1)" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold">-</button>
+                                <span class="px-4 font-semibold">${item.quantite}</span>
+                                <button onclick="modifierQuantite(${index}, 1)" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold">+</button>
+                            </div>
+                            <p class="font-bold text-gray-800 w-32 text-right">${sousTotal.toLocaleString()} FCFA</p>
+                            <button onclick="supprimer(${index})" class="text-red-500 hover:text-red-700 p-2">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('total-price').textContent = total.toLocaleString();
+        }
+
+        function modifierQuantite(index, delta) {
+            let panier = JSON.parse(localStorage.getItem('tech_panier'));
+            panier[index].quantite += delta;
+            
+            if (panier[index].quantite <= 0) {
+                panier.splice(index, 1); // Supprime si on descend en dessous de 1
+            }
+            
+            localStorage.setItem('tech_panier', JSON.stringify(panier));
+            afficherPanier();
+        }
+
+        function supprimer(index) {
+            let panier = JSON.parse(localStorage.getItem('tech_panier'));
+            panier.splice(index, 1);
+            localStorage.setItem('tech_panier', JSON.stringify(panier));
+            afficherPanier();
+        }
+
+        window.onload = afficherPanier;
+    </script>
+</body>
+</html>

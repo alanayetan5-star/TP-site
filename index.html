@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>TechStore | Catalogue</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <nav class="bg-gray-900 p-4 text-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-wider">TECH<span class="text-blue-500">STORE</span></h1>
+            <div class="space-x-6 flex items-center">
+                <a href="index.html" class="text-blue-400 font-semibold">Catalogue</a>
+                <a href="panier.html" class="hover:text-blue-400 relative flex items-center">
+                    🛒 Panier
+                    <span id="cart-badge" class="ml-2 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded-full">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+    <main class="container mx-auto mt-10 px-4">
+        <h2 class="text-3xl font-bold text-gray-800 mb-8">Nos Smartphones</h2>
+        <div id="product-list" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            </div>
+    </main>
+
+    <script>
+        // Base de données simulée
+        const produits = [
+            { id: 1, nom: "Google Pixel 6", prix: 120000, desc: "Le meilleur de l'IA Google dans votre poche." },
+            { id: 2, nom: "iPhone 13 Pro", prix: 350000, desc: "Puce A15 Bionic, triple appareil photo." },
+            { id: 3, nom: "Samsung Galaxy S22", prix: 250000, desc: "Écran Dynamic AMOLED, design premium." }
+        ];
+
+        // Afficher les produits
+        function afficherCatalogue() {
+            const container = document.getElementById('product-list');
+            produits.forEach(prod => {
+                container.innerHTML += `
+                    <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">${prod.nom}</h3>
+                            <p class="text-gray-500 text-sm mt-2">${prod.desc}</p>
+                            <p class="text-2xl font-extrabold text-blue-600 mt-4">${prod.prix.toLocaleString()} FCFA</p>
+                        </div>
+                        <button onclick="ajouterAuPanier(${prod.id})" class="mt-6 w-full bg-gray-900 text-white py-2 rounded-lg hover:bg-blue-600 transition font-semibold">
+                            Ajouter au panier
+                        </button>
+                    </div>
+                `;
+            });
+            mettreAJourBadge();
+        }
+
+        // Logique du panier
+        function ajouterAuPanier(id) {
+            let panier = JSON.parse(localStorage.getItem('tech_panier')) || [];
+            const produit = produits.find(p => p.id === id);
+            
+            // Vérifier si le produit est déjà dans le panier
+            const index = panier.findIndex(p => p.id === id);
+            if (index !== -1) {
+                panier[index].quantite += 1;
+            } else {
+                panier.push({ ...produit, quantite: 1 });
+            }
+
+            localStorage.setItem('tech_panier', JSON.stringify(panier));
+            mettreAJourBadge();
+            
+            // Petit feedback visuel
+            alert(`${produit.nom} ajouté au panier !`);
+        }
+
+        function mettreAJourBadge() {
+            const panier = JSON.parse(localStorage.getItem('tech_panier')) || [];
+            const totalArticles = panier.reduce((acc, item) => acc + item.quantite, 0);
+            document.getElementById('cart-badge').textContent = totalArticles;
+        }
+
+        window.onload = afficherCatalogue;
+    </script>
+</body>
+</html>
